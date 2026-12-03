@@ -8,6 +8,8 @@ const nextConfig = {
     unoptimized: true,
   },
   output: 'export',
+  // 导出成 /xxx/index.html，GitHub Pages 上带不带结尾斜杠都能打开
+  trailingSlash: true,
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
 };
 
