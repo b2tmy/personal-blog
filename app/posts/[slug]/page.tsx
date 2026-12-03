@@ -1,6 +1,7 @@
 import { getAllPosts, getPostBySlug } from '@/lib/posts';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 
 interface Props {
@@ -10,6 +11,25 @@ interface Props {
 export function generateStaticParams() {
   const posts = getAllPosts();
   return posts.map((post) => ({ slug: post.slug }));
+}
+
+// 每篇文章自己的 title / description，否则所有页面共用 layout 的站点标题
+export function generateMetadata({ params }: Props): Metadata {
+  const post = getPostBySlug(params.slug);
+  if (!post) {
+    return {};
+  }
+
+  return {
+    title: post.title,
+    description: post.excerpt || undefined,
+    openGraph: {
+      title: post.title,
+      description: post.excerpt || undefined,
+      type: 'article',
+      publishedTime: post.date || undefined,
+    },
+  };
 }
 
 export default function PostPage({ params }: Props) {
