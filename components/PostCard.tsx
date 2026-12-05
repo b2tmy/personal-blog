@@ -9,51 +9,55 @@ export default function PostCard({ post }: PostCardProps) {
   const formattedDate = post.date
     ? new Date(post.date).toLocaleDateString('zh-CN', {
         year: 'numeric',
-        month: 'long',
-        day: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
       })
     : '';
 
   return (
-    <article className="group bg-white rounded-2xl border border-gray-100 p-6 hover:shadow-lg hover:shadow-gray-100 hover:border-gray-200 transition-all duration-300">
-      <Link href={`/posts/${post.slug}`} className="block">
-        {/* Tags */}
-        {post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            {post.tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-block px-2.5 py-0.5 bg-indigo-50 text-indigo-600 text-xs font-medium rounded-full"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+    <article className="post-card group">
+      <Link href={`/posts/${post.slug}`} className="block px-6 py-5 sm:px-7 sm:py-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {post.tags.map((tag) => (
+            <span key={tag} className="chip chip-gold">
+              {tag}
+            </span>
+          ))}
+          <span className="ml-auto font-display text-xs tracking-[0.18em]" style={{ color: 'var(--c-faint)' }}>
+            {formattedDate}
+          </span>
+        </div>
 
-        {/* Title */}
-        <h2 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors leading-snug">
+        <h2
+          className="mt-3 font-display text-xl font-bold leading-snug transition-colors group-hover:opacity-90 sm:text-[1.35rem]"
+          style={{ color: 'var(--c-text)' }}
+        >
           {post.title}
         </h2>
 
-        {/* Excerpt */}
-        <p className="text-gray-500 text-sm leading-relaxed mb-4 line-clamp-2">
+        <p
+          className="mt-2.5 line-clamp-2 text-sm leading-relaxed"
+          style={{ color: 'var(--c-muted)' }}
+        >
           {post.excerpt}
         </p>
 
-        {/* Date & Read */}
-        <div className="flex items-center gap-4 text-xs text-gray-400">
-          <time dateTime={post.date} className="flex items-center gap-1.5">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            {formattedDate}
-          </time>
+        <div className="mt-4 flex items-center gap-4 text-xs" style={{ color: 'var(--c-faint)' }}>
           <span className="flex items-center gap-1.5">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path strokeLinecap="round" d="M12 8v4l3 2" />
             </svg>
-            阅读
+            {post.readingMinutes} 分钟
+          </span>
+          <span
+            className="ml-auto flex items-center gap-1 transition-colors group-hover:opacity-100"
+            style={{ color: 'var(--c-gold)' }}
+          >
+            読む
+            <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+            </svg>
           </span>
         </div>
       </Link>

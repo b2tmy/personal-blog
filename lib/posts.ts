@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import readingTime from 'reading-time';
 
 export interface PostMeta {
   slug: string;
@@ -9,6 +10,7 @@ export interface PostMeta {
   excerpt: string;
   tags: string[];
   coverImage: string;
+  readingMinutes: number;
 }
 
 export interface Post extends PostMeta {
@@ -16,6 +18,8 @@ export interface Post extends PostMeta {
 }
 
 const postsDirectory = path.join(process.cwd(), 'content/posts');
+
+const minutesOf = (content: string) => Math.max(1, Math.round(readingTime(content).minutes));
 
 export function getAllPosts(): PostMeta[] {
   if (!fs.existsSync(postsDirectory)) {
@@ -29,7 +33,7 @@ export function getAllPosts(): PostMeta[] {
       const slug = fileName.replace(/\.md$/, '');
       const fullPath = path.join(postsDirectory, fileName);
       const fileContents = fs.readFileSync(fullPath, 'utf8');
-      const { data } = matter(fileContents);
+      const { data, content } = matter(fileContents);
 
       return {
         slug,
@@ -38,6 +42,7 @@ export function getAllPosts(): PostMeta[] {
         excerpt: data.excerpt || '',
         tags: data.tags || [],
         coverImage: data.coverImage || '',
+        readingMinutes: minutesOf(content),
       };
     });
 
@@ -61,6 +66,7 @@ export function getPostBySlug(slug: string): Post | null {
     excerpt: data.excerpt || '',
     tags: data.tags || [],
     coverImage: data.coverImage || '',
+    readingMinutes: minutesOf(content),
     content,
   };
 }

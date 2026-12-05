@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
+import ReadingProgress from '@/components/ReadingProgress';
+import TableOfContents from '@/components/TableOfContents';
 
 interface Props {
   params: { slug: string };
@@ -48,80 +50,102 @@ export default function PostPage({ params }: Props) {
     : '';
 
   return (
-    <article className="max-w-3xl mx-auto px-5 py-12">
-      {/* Back Link */}
+    <div className="mx-auto max-w-content px-5 py-10 sm:py-14">
+      <ReadingProgress />
+
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-indigo-600 transition-colors mb-8 group"
+        className="group mb-8 inline-flex items-center gap-1.5 text-sm transition-colors"
+        style={{ color: 'var(--c-faint)' }}
       >
         <svg
-          className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform"
+          className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
           fill="none"
           stroke="currentColor"
+          strokeWidth={1.8}
           viewBox="0 0 24 24"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
         返回首页
       </Link>
 
-      {/* Header */}
-      <header className="mb-10">
-        {/* Tags */}
-        {post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {post.tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/tags/${encodeURIComponent(tag)}`}
-                className="px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-medium rounded-full hover:bg-indigo-100 transition-colors"
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
+        <article className="min-w-0">
+          <header className="mb-9">
+            {post.tags.length > 0 && (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {post.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/tags/${encodeURIComponent(tag)}`}
+                    className="chip chip-gold"
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <h1
+              className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl"
+              style={{ color: 'var(--c-text)' }}
+            >
+              {post.title}
+            </h1>
+
+            <div
+              className="mt-5 flex flex-wrap items-center gap-5 pb-5 text-sm"
+              style={{ color: 'var(--c-faint)', borderBottom: '1px solid var(--c-border-soft)' }}
+            >
+              <time dateTime={post.date} className="flex items-center gap-1.5">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path strokeLinecap="round" d="M8 3v4m8-4v4M3 11h18" />
+                </svg>
+                {formattedDate}
+              </time>
+              <span className="flex items-center gap-1.5">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path strokeLinecap="round" d="M12 8v4l3 2" />
+                </svg>
+                预计阅读 {post.readingMinutes} 分钟
+              </span>
+              <span
+                className="ml-auto hidden font-display text-xs tracking-[0.24em] sm:block"
+                style={{ color: 'var(--c-border)' }}
+                aria-hidden="true"
               >
-                {tag}
-              </Link>
-            ))}
+                物語
+              </span>
+            </div>
+          </header>
+
+          <MarkdownRenderer content={post.content} />
+
+          <div
+            className="mt-14 flex flex-wrap items-center gap-3 pt-7"
+            style={{ borderTop: '1px solid var(--c-border-soft)' }}
+          >
+            <Link href="/" className="btn-ghost">
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
+              </svg>
+              返回文章列表
+            </Link>
+            <span className="text-xs" style={{ color: 'var(--c-faint)' }}>
+              ドーナツを一つ、ください。
+            </span>
           </div>
-        )}
+        </article>
 
-        {/* Title */}
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 leading-tight tracking-tight">
-          {post.title}
-        </h1>
-
-        {/* Meta */}
-        <div className="flex items-center gap-5 text-sm text-gray-400">
-          <time dateTime={post.date} className="flex items-center gap-1.5">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            {formattedDate}
-          </time>
-          <span className="flex items-center gap-1.5">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            预计阅读 {Math.max(1, Math.ceil(post.content.length / 500))} 分钟
-          </span>
-        </div>
-      </header>
-
-      {/* Divider */}
-      <div className="border-t border-gray-100 mb-10" />
-
-      {/* Content */}
-      <MarkdownRenderer content={post.content} />
-
-      {/* Footer */}
-      <div className="border-t border-gray-100 mt-16 pt-8">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm font-medium text-gray-600 hover:text-gray-900 transition-all"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16l-4-4m0 0l4-4m-4 4h18" />
-          </svg>
-          返回文章列表
-        </Link>
+        <aside className="hidden lg:block">
+          <div className="sticky top-24">
+            <TableOfContents />
+          </div>
+        </aside>
       </div>
-    </article>
+    </div>
   );
 }

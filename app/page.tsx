@@ -1,46 +1,48 @@
-import { getAllPosts } from '@/lib/posts';
+import { getAllPosts, getAllTags } from '@/lib/posts';
 import PostCard from '@/components/PostCard';
+import Hero from '@/components/Hero';
 
 export default function HomePage() {
   const posts = getAllPosts();
+  const tags = getAllTags();
 
   return (
-    <div className="max-w-4xl mx-auto px-5 py-12">
-      {/* Hero */}
-      <section className="mb-14">
-        <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
-          技术探索与生活记录
-        </h1>
-        <p className="text-lg text-gray-500 max-w-2xl leading-relaxed">
-          记录学习过程中的思考与收获，分享前端开发、编程技巧和个人成长。
-        </p>
-      </section>
+    <>
+      <Hero postCount={posts.length} tagCount={tags.length} />
 
-      {/* Posts */}
-      <section>
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-            <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-            </svg>
-            最新文章
+      <div className="mx-auto max-w-content px-5 py-14">
+        <div className="mb-8 flex items-end justify-between">
+          <h2
+            className="font-display text-lg font-bold tracking-[0.14em] sm:text-xl"
+            style={{ color: 'var(--c-text)' }}
+          >
+            最新の記事
+            <span className="ml-3 text-xs font-normal tracking-[0.2em]" style={{ color: 'var(--c-faint)' }}>
+              LATEST
+            </span>
           </h2>
-          <span className="text-sm text-gray-400">{posts.length} 篇文章</span>
+          <span className="text-xs" style={{ color: 'var(--c-faint)' }}>
+            {posts.length} 篇
+          </span>
         </div>
 
         {posts.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">📝</div>
-            <p className="text-gray-400 text-lg">还没有文章，快去写第一篇吧！</p>
+          <div className="py-20 text-center">
+            <div className="moon-disc mx-auto h-16 w-16 animate-floaty" aria-hidden="true" />
+            <p className="mt-6 text-sm" style={{ color: 'var(--c-muted)' }}>
+              还没有文章，去 content/posts/ 里写第一篇吧。
+            </p>
           </div>
         ) : (
-          <div className="grid gap-6">
-            {posts.map((post) => (
-              <PostCard key={post.slug} post={post} />
+          <div className="grid gap-5">
+            {posts.map((post, index) => (
+              <div key={post.slug} data-reveal style={{ transitionDelay: `${Math.min(index, 5) * 70}ms` }}>
+                <PostCard post={post} />
+              </div>
             ))}
           </div>
         )}
-      </section>
-    </div>
+      </div>
+    </>
   );
 }

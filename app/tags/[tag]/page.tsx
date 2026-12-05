@@ -21,40 +21,48 @@ export default function TagPage({ params }: Props) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-5 py-12">
-      {/* Back Link */}
+    <div className="mx-auto max-w-content px-5 py-14">
       <Link
         href="/tags"
-        className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-indigo-600 transition-colors mb-8 group"
+        className="group mb-8 inline-flex items-center gap-1.5 text-sm transition-colors"
+        style={{ color: 'var(--c-faint)' }}
       >
         <svg
-          className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform"
+          className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
           fill="none"
           stroke="currentColor"
+          strokeWidth={1.8}
           viewBox="0 0 24 24"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
         </svg>
         所有标签
       </Link>
 
-      {/* Header */}
       <section className="mb-10">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="px-3 py-1 bg-indigo-100 text-indigo-600 text-sm font-medium rounded-full">
-            {tag}
-          </span>
-          <span className="text-gray-400 text-sm">{posts.length} 篇文章</span>
-        </div>
-        <h1 className="text-3xl font-extrabold text-gray-900">
-          标签：{tag}
+        <p
+          className="font-display text-[0.68rem] uppercase tracking-[0.4em]"
+          style={{ color: 'var(--c-gold)' }}
+        >
+          Tag
+        </p>
+        <h1
+          className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl"
+          style={{ color: 'var(--c-text)' }}
+        >
+          <span style={{ color: 'var(--c-gold)' }}>#</span>
+          {tag}
         </h1>
+        <p className="mt-3 text-sm" style={{ color: 'var(--c-muted)' }}>
+          共 {posts.length} 篇相关的文章
+        </p>
       </section>
 
-      {/* Posts */}
-      <div className="grid gap-6">
-        {posts.map((post) => (
-          <PostCard key={post.slug} post={post} />
+      <div className="grid gap-5">
+        {posts.map((post, index) => (
+          <div key={post.slug} data-reveal style={{ transitionDelay: `${Math.min(index, 5) * 70}ms` }}>
+            <PostCard post={post} />
+          </div>
         ))}
       </div>
     </div>

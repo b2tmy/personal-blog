@@ -5,37 +5,70 @@ export default function TagsPage() {
   const tags = getAllTags();
 
   return (
-    <div className="max-w-4xl mx-auto px-5 py-12">
-      {/* Header */}
-      <section className="mb-12">
-        <h1 className="text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">
+    <div className="mx-auto max-w-content px-5 py-14">
+      <section className="mb-10">
+        <p
+          className="font-display text-[0.68rem] uppercase tracking-[0.4em]"
+          style={{ color: 'var(--c-gold)' }}
+        >
+          Index · 索引
+        </p>
+        <h1
+          className="hero-title gold-text mt-3 text-3xl sm:text-4xl"
+          style={{ fontSize: undefined }}
+        >
           标签分类
         </h1>
-        <p className="text-gray-500 text-lg">
-          按标签浏览文章，找到你感兴趣的内容
+        <p className="mt-3 text-sm" style={{ color: 'var(--c-muted)' }}>
+          按标签浏览文章，找到感兴趣的内容。
         </p>
       </section>
 
       {tags.length === 0 ? (
-        <div className="text-center py-20">
-          <div className="text-6xl mb-4">🏷️</div>
-          <p className="text-gray-400 text-lg">暂无标签</p>
+        <div className="py-20 text-center">
+          <div className="moon-disc mx-auto h-14 w-14 animate-floaty" aria-hidden="true" />
+          <p className="mt-6 text-sm" style={{ color: 'var(--c-muted)' }}>
+            暂无标签
+          </p>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-3">
-          {tags.map(({ tag, count }) => (
-            <Link
-              key={tag}
-              href={`/tags/${encodeURIComponent(tag)}`}
-              className="group flex items-center gap-3 px-5 py-3 bg-white border border-gray-100 rounded-xl hover:border-indigo-200 hover:shadow-md hover:shadow-indigo-50 transition-all duration-200"
-            >
-              <span className="text-gray-800 font-medium group-hover:text-indigo-600 transition-colors">
-                {tag}
-              </span>
-              <span className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-full group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
-                {count} 篇
-              </span>
-            </Link>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tags.map(({ tag, count }, index) => (
+            <div key={tag} data-reveal style={{ transitionDelay: `${Math.min(index, 8) * 45}ms` }}>
+              <Link href={`/tags/${encodeURIComponent(tag)}`} className="post-card group flex items-center gap-4 px-5 py-5">
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg font-display text-xs font-bold"
+                  style={{
+                    color: 'var(--c-gold)',
+                    background: 'color-mix(in srgb, var(--c-gold) 10%, transparent)',
+                    border: '1px solid var(--c-gold-line)',
+                  }}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="min-w-0">
+                  <span
+                    className="block truncate font-display text-base font-semibold"
+                    style={{ color: 'var(--c-text)' }}
+                  >
+                    {tag}
+                  </span>
+                  <span className="mt-0.5 block text-xs" style={{ color: 'var(--c-faint)' }}>
+                    {count} 篇文章
+                  </span>
+                </span>
+                <svg
+                  className="ml-auto h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  style={{ color: 'var(--c-gold)' }}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </Link>
+            </div>
           ))}
         </div>
       )}
