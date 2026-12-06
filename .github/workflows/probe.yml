@@ -1,0 +1,19 @@
+name: Probe server
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe blog and sub2api
+        run: |
+          set -x
+          curl -sS -m 20 -o /dev/null -w 'blog_root %{http_code}\n' http://47.109.201.214/
+          curl -sS -m 20 -o /dev/null -w 'blog_post %{http_code}\n' http://47.109.201.214/posts/hello-world/
+          curl -sS -m 20 -o /dev/null -w 'blog_tags %{http_code}\n' http://47.109.201.214/tags/
+          curl -sS -m 20 -o /dev/null -w 'sub2api_root %{http_code}\n' http://47.109.201.214:8080/
+          curl -sS -m 20 -w '\nsub2api_health %{http_code}\n' http://47.109.201.214:8080/health
+          echo '--- title ---'
+          curl -sS -m 20 http://47.109.201.214/ | head -c 400
