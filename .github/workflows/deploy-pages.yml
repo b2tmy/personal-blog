@@ -46,3 +46,37 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # 同步到自己的阿里云 ECS（nginx /var/www/blog），站点跑在根路径，所以 BASE_PATH 留空
+  deploy-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build static export (root path)
+        run: npm run build
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Rsync to ECS
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            out/ "root@${{ secrets.DEPLOY_HOST }}:/var/www/blog/"
+      - name: Fix ownership and reload nginx
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            "root@${{ secrets.DEPLOY_HOST }}" \
+            "chown -R www-data:www-data /var/www/blog && nginx -t && nginx -s reload"
+      - name: Smoke test
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "http://${{ secrets.DEPLOY_HOST }}/")
+          echo "blog root -> $code"
+          test "$code" = "200"
