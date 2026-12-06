@@ -14,6 +14,13 @@ export const metadata: Metadata = {
     template: '%s | 物語の記録',
   },
   description: '分享技术心得、学习笔记和生活感悟的个人博客',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon.png', type: 'image/png', sizes: '256x256' },
+    ],
+    apple: '/icon.png',
+  },
 };
 
 export default function RootLayout({
