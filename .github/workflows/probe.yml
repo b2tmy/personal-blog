@@ -9,11 +9,13 @@ jobs:
     steps:
       - name: Probe blog and sub2api
         run: |
-          set -x
-          curl -sS -m 20 -o /dev/null -w 'blog_root %{http_code}\n' http://47.109.201.214/
-          curl -sS -m 20 -o /dev/null -w 'blog_post %{http_code}\n' http://47.109.201.214/posts/hello-world/
-          curl -sS -m 20 -o /dev/null -w 'blog_tags %{http_code}\n' http://47.109.201.214/tags/
-          curl -sS -m 20 -o /dev/null -w 'sub2api_root %{http_code}\n' http://47.109.201.214:8080/
-          curl -sS -m 20 -w '\nsub2api_health %{http_code}\n' http://47.109.201.214:8080/health
-          echo '--- title ---'
-          curl -sS -m 20 http://47.109.201.214/ | head -c 400
+          echo "== blog / =="
+          curl -sS -m 20 -o /tmp/blog.html -w 'code=%{http_code} connect=%{time_connect} ttfb=%{time_starttransfer} size=%{size_download}\n' http://47.109.201.214/ || true
+          head -c 200 /tmp/blog.html || true
+          echo
+          echo "== blog /posts/hello-world/ =="
+          curl -sS -m 20 -o /dev/null -w 'code=%{http_code} ttfb=%{time_starttransfer}\n' http://47.109.201.214/posts/hello-world/ || true
+          echo "== sub2api :8080/health =="
+          curl -sS -m 20 -w '\ncode=%{http_code}\n' http://47.109.201.214:8080/health || true
+          echo "== ssh port reachable? =="
+          timeout 8 bash -c 'cat < /dev/tcp/47.109.201.214/22' || echo "ssh port probe done"
